@@ -1,0 +1,12 @@
+# Changes here are overwritten by `copier update`: never edit this file by hand.
+_commit: v0.7.0
+_src_path: gh:forgeronsh/template
+description: The Forgeron Sans pixel typeface and its site
+license: Apache-2.0
+method: none
+owner: forgeronsh
+preset: ts
+project_name: font
+release: true
+updates: renovate
+year: '2026'

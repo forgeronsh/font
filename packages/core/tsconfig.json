@@ -1,0 +1,1 @@
+{ "extends": "@font/tsconfig/base.json", "include": ["src"] }
