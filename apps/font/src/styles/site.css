@@ -11,6 +11,10 @@
   --font-sans: "Forgeron Text", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Forgeron Pixel Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-bit: var(--font-pixel-face), "Forgeron Pixel Mono", ui-monospace, monospace;
+  /* The Trame names the kit's components read. */
+  --ui: var(--font-sans);
+  --mono: var(--font-mono);
+  --px: var(--font-pixel);
 }
 * {
   box-sizing: border-box;
