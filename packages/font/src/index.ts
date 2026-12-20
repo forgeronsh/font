@@ -1,5 +1,5 @@
 /**
- * Forge Sans: the bitmap face of the brand, drawn on a 5-pixel grid. The one copy of the face in
+ * Forgeron Sans: the bitmap face of the brand, drawn on a 5-pixel grid. The one copy of the face in
  * the repository: the labels of a scene, the site's titles, wordmark and indices all read it.
  * Rows run from -2 (accents on capitals) to 8 (descenders); the baseline sits under row 6.
  * Capitals and figures fill rows 0–6, lowercase letters have an x-height of 5 (rows 2–6).
@@ -176,7 +176,7 @@ function buildTable(BASE: Record<string, Glyph>): Record<string, Glyph> {
 export const GLYPHS: Record<string, Glyph> = buildTable(BASE);
 
 /**
- * Squared letters for the Forge Sans font: closed rectangular counters instead of cut corners,
+ * Squared letters for the Forgeron Sans font: closed rectangular counters instead of cut corners,
  * so titles read as an industrial display face rather than an 8-bit one. Figures stay as in the indices.
  */
 const SQUARE: Record<string, Glyph> = {
@@ -206,8 +206,8 @@ const SQUARE: Record<string, Glyph> = {
   y: x("#...#", "#...#", "#...#", "#...#", "#####", "....#", "#####"),
 };
 
-/** Forge Sans, the font: the index face with squared letters. */
-export const FORGE_SANS: Record<string, Glyph> = buildTable({ ...BASE, ...SQUARE });
+/** Forgeron Sans, the font: the index face with squared letters. */
+export const FORGERON_SANS: Record<string, Glyph> = buildTable({ ...BASE, ...SQUARE });
 
 /** Pixel bold: every row OR-ed with itself shifted one column right. */
 export function embolden(g: Glyph): Glyph {
@@ -251,7 +251,7 @@ export interface TextSvgOptions {
 }
 
 /**
- * `text` in Forge Sans as static SVG: square pixels, one unit each, one column between letters,
+ * `text` in Forgeron Sans as static SVG: square pixels, one unit each, one column between letters,
  * `currentColor`, so the text follows the theme without JavaScript.
  */
 export function textSvg(text: string, opts: TextSvgOptions = {}): string {

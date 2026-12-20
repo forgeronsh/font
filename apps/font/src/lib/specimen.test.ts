@@ -37,11 +37,11 @@ describe("loadSpecimen", () => {
       expect(f.bytes).toBeGreaterThan(1000);
       expect(f.sha256).toMatch(/^[0-9a-f]{64}$/);
     }
-    expect(specimen.archive.name).toBe("ForgeronSans-0.1.zip");
+    expect(specimen.archive.name).toBe("ForgeronSans-0.2.zip");
     expect(specimen.archive.bytes).toBe(archive.length);
     const text = new TextDecoder("latin1").decode(archive);
-    expect(text).toContain("ForgeronSans-0.1/ForgeronSans-Bold.otf");
-    expect(text).toContain("ForgeronSans-0.1/OFL.txt");
+    expect(text).toContain("ForgeronSans-0.2/ForgeronSans-Bold.otf");
+    expect(text).toContain("ForgeronSans-0.2/OFL.txt");
     expect(text).toContain("SIL OPEN FONT LICENSE Version 1.1");
     expect(text).toContain("Copyright (c) 2026 forgeron.sh");
   });

@@ -28,7 +28,7 @@ The SIL Open Font License 1.1, copyright forgeron.sh, no Reserved Font Name. `sr
 
 ## The files
 
-`public/fonts/ForgeronSans-*.otf` are copies of the files generated with the face's former name: their `name` table still says "Forge Sans" and carries no licence record, and no generator for them is in the repository. Replace the three files when a release built under the new name exists; the pages read names, metrics and checksums from whatever files are there.
+`public/fonts/ForgeronSans-*.otf` carry the name Forgeron Sans, version 0.2, the OFL licence record and the copyright of forgeron.sh in their `name` table. The pages read names, metrics and checksums from whatever files are there; there is no generator for the files in the repository.
 
 ## Design
 

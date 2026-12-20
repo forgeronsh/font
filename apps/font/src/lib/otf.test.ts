@@ -67,10 +67,9 @@ describe("parseFont on the shipped files", () => {
     expect(glyphOf(regular, "A").name).toBe("u0041");
   });
 
-  it("keeps the internal name the files were generated with", () => {
-    // The family was renamed Forgeron Sans; the files still carry their original name table.
-    expect(regular.family).toBe("Forge Sans");
-    expect(versionNumber(regular.version)).toBe("0.1");
+  it("carries the name Forgeron Sans in its name table", () => {
+    expect(regular.family).toBe("Forgeron Sans");
+    expect(versionNumber(regular.version)).toBe("0.2");
   });
 });
 
