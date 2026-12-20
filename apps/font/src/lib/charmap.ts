@@ -12,16 +12,6 @@ export type CharGroup =
   | "symbols"
   | "space";
 
-export const GROUP_LABELS: Record<CharGroup, string> = {
-  uppercase: "Uppercase",
-  lowercase: "Lowercase",
-  accented: "Accented",
-  figures: "Figures",
-  punctuation: "Punctuation",
-  symbols: "Symbols",
-  space: "Space",
-};
-
 const GROUP_ORDER: readonly CharGroup[] = [
   "uppercase",
   "lowercase",
