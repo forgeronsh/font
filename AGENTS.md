@@ -32,4 +32,4 @@ Run `./scripts/check` before every commit: the CI runs the same script, and the 
 
 - `gh workflow run release.yml -f version=X.Y.Z` (add `-f dry_run=true` to rehearse): checks `ci-ok`, tags `vX.Y.Z`, publishes the GitHub release, attaches `forgeron-font-X.Y.Z.tgz`, publishes to npm (trusted publishing, `-f npm=false` to skip) and deploys `apps/font` to `font.forgeron.sh`. The repository keeps version `0.0.0`: a release is a tag, not a commit.
 - Consumers install the tarball of the release: `https://github.com/forgeronsh/font/releases/download/vX.Y.Z/forgeron-font-X.Y.Z.tgz`.
-- The site reads `@forgeron/icons` and `@forgeron/shaders` from the release tarballs of `forgeronsh/ui`; bump those URLs in `apps/font/package.json` when they change.
+- The site reads `@forgeron/ui` from its release tarball (`apps/font/package.json`); `@forgeron/icons` and `@forgeron/shaders`, which it needs, are pinned to release tarballs in the root `overrides` (and `@forgeron/font` to the workspace). Bump those URLs when they change. The header of the site always shows the logo as "forgeron / font".
