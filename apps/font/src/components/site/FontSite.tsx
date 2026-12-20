@@ -18,6 +18,8 @@ import {
   Logo,
   PixelText,
   Segmented,
+  SiteHeader,
+  SiteFooter,
   Slider,
   Switch,
   Tabs,
@@ -918,69 +920,41 @@ export function FontSite({ data }: { data: SiteData }) {
   return (
     <Data.Provider value={data}>
       <div className="ft-site">
-        <nav className="ft-nav" aria-label="Sections">
-          <a className="ft-row ft-gap8 ft-brand" href="#top" aria-label="forgeron / font">
-            <Logo size={20} />
-            <span className="ft-slash" aria-hidden="true">
-              /
-            </span>
-            <PixelText text="font" className="ft-brand-word" label="font" />
-          </a>
-          <span className="ft-row ft-gap4 ft-navlinks">
-            {NAV.map(([id, label]) => (
-              <Button
-                key={id}
-                size="sm"
-                variant="ghost"
-                aria-current={here === id ? "true" : undefined}
-                onClick={() => go(id)}
-              >
-                {label}
-              </Button>
-            ))}
-          </span>
-          <Button size="sm" variant="primary" onClick={() => go("install")}>
-            Download
-          </Button>
-        </nav>
+        <SiteHeader
+          site="font"
+          home="#top"
+          current={here ? `#${here}` : undefined}
+          nav={NAV.map(([id, label]) => ({ label, href: `#${id}` }))}
+          action={{ label: "Download", href: "#install" }}
+        />
         <div className="fg-rail ft-rail" id="top">
           <Hero onGet={() => go("install")} />
           <Band n="0.1" name="Tester" meta="type anything" />
-          <section ref={mark("tester")}>
+          <section id="tester" ref={mark("tester")}>
             <Tester text={text} setText={setText} />
           </section>
           <Band n="0.2" name="Weights" meta="Regular · Medium · Bold" />
-          <section ref={mark("weights")}>
+          <section id="weights" ref={mark("weights")}>
             <Weights text={text} />
           </section>
           <Band n="0.3" name="Glyphs" meta={`${CHARS.length} characters`} />
-          <section ref={mark("glyphs")}>
+          <section id="glyphs" ref={mark("glyphs")}>
             <Glyphs />
             <Sizes />
           </section>
           <Band n="0.5" name="Compare" meta="with Geist and Geist Mono" />
-          <section ref={mark("compare")}>
+          <section id="compare" ref={mark("compare")}>
             <Compare text={text} />
           </section>
           <Band n="0.6" name="Install" meta="OTF · CSS · npm · kit" />
-          <section>
+          <section id="install">
             <Install installRef={installRef} />
           </section>
           <Band n="0.7" name="Licence" meta="OFL-1.1" />
-          <section ref={mark("licence")}>
+          <section id="licence" ref={mark("licence")}>
             <Licence />
           </section>
-          <footer className="ft-footer">
-            <Logo size={20} />
-            <span className="fg-faint">Forgeron Sans {data.version} · © 2026 forgeron.sh</span>
-            <span className="fg-grow" />
-            <Button size="sm" variant="ghost" href="https://github.com/forgeronsh/font">
-              Source
-            </Button>
-            <Button size="sm" variant="ghost" href="https://ui.forgeron.sh">
-              Forgeron UI
-            </Button>
-          </footer>
+          <SiteFooter current="font" copyright={`Forgeron Sans ${data.version} · OFL-1.1`} />
         </div>
       </div>
     </Data.Provider>
