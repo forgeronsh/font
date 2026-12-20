@@ -146,7 +146,6 @@ jobs:
           fi
       - name: What to check when npm refuses
         if: failure()
-        env:
         run: |
           {
             echo "### npm publication failed"
