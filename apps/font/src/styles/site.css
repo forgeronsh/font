@@ -455,3 +455,9 @@ a {
 .ft-sizes li > :first-child {
   justify-self: start;
 }
+
+/* The shared header follows the width of the content rail. */
+:root {
+  --site-w: 1120px;
+  --site-pad: 24px;
+}
