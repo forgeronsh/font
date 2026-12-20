@@ -2,5 +2,10 @@
 [default.extend-identifiers]
 iy = "iy"
 
+# `\p{Nd}` (the decimal-number class) in a regular expression of the specimen.
+[default.extend-words]
+nd = "nd"
+ND = "ND"
+
 [files]
 extend-exclude = ["LICENSE", "bun.lock", "Cargo.lock"]

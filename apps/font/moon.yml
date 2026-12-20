@@ -1,0 +1,20 @@
+# `apps/font` and `packages/font` share a folder name: this project takes its own id.
+id: "font-site"
+language: typescript
+tags: ["layer-docs"]
+
+tasks:
+  dev:
+    command: astro dev
+    preset: server
+  build:
+    command: astro build
+    inputs: ["src/**/*", "public/**/*", "astro.config.ts", "package.json"]
+    outputs: ["dist"]
+
+  # `tsc` does not read `.astro` files: `astro check` type-checks them along with the TypeScript, after
+  # generating the content collections' types (`astro-check` alone does not: a fresh CI checkout
+  # failed). A script, not a command: moon adds `--noEmit` to a typecheck command's arguments.
+  typecheck:
+    script: astro check
+    inputs: ["src/**/*", "public/**/*", "tsconfig.json", "astro.config.ts", "package.json"]

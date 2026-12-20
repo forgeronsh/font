@@ -13,7 +13,8 @@ Run `./scripts/check` before every commit: the CI runs the same script, and the 
 
 ## Where things are
 
-- `docs/` the white paper, the architecture and the rest of the documentation.
+- `docs/`, once there is something to put in it: user documentation only, what ships with the product, so that the README stays short. Every record of the work (research, decisions, plans, product, architecture, missions) lives outside this repository, in the project's shared folder: never a file here.
+- `packages/font` is `@forgeron/font` (Forgeron Sans: the glyph table and `textSvg`), the one copy of the face; `apps/font` is the specimen and download site, served on `font.forgeron.sh` (Astro, deployed by the release workflow).
 - `.prototools` the pinned versions of the tools (proto); `scripts/setup` installs them and the git hooks.
 - `scripts/lint`, `scripts/test`, `scripts/build` the steps of the CI; `scripts/check` runs them all (the heavy tier). The CI runs a light tier on a pull request into a delivery branch (`delivery/*`) or a draft: `CHECK_TIER=light CHECK_BASE=<base branch> ./scripts/lint` and `./scripts/test` check the same locally; `scripts/banner.py` redraws `assets/banner.svg` and `assets/banner.png`.
 - `.copier-answers.yml` the answers this repository was made from (`forgeronsh/template`, Copier). `copier update` brings the template's later versions; never edit the file by hand (skill `template`).
@@ -21,8 +22,14 @@ Run `./scripts/check` before every commit: the CI runs the same script, and the 
 ## TypeScript
 
 - Bun is the package manager and runs the scripts; moon runs the tasks of each project (`moon.yml`). Versions are pinned in `.prototools` and the root `package.json`, exactly, with no `^` or `~`.
-- `packages/*` are libraries, never compiled: `exports` points at `src/*.ts`.
-- A new package: a `package.json` (`"private": true`, `workspace:*` for the packages it imports), a `moon.yml`, a `tsconfig.json` that extends `@font/tsconfig/base.json`, and its line in `docs/ARCHITECTURE.md`.
+- `packages/*` are libraries, never compiled inside the workspace: `exports` points at `src/*.ts`; the published package is built by tsdown into `dist/` (`scripts/build`), and `publishConfig` holds the published exports. `apps/*` are deployables; an app never imports another app.
+- A new package: a `package.json` (`"private": true`, `workspace:*` for the packages it imports), a `moon.yml`, a `tsconfig.json` that extends `@font/tsconfig/base.json`.
 - A package imports only what its `package.json` declares (Bun's isolated install enforces it). Import rules are in `.dependency-cruiser.cjs`.
 - Tests sit next to the code: `src/**/*.test.ts`, run by vitest.
 - After a change: `bun run format` (oxfmt). `bun run check` is the whole check: types, lint, format, tests, knip, import rules.
+
+## Releases
+
+- `gh workflow run release.yml -f version=X.Y.Z` (add `-f dry_run=true` to rehearse): checks `ci-ok`, tags `vX.Y.Z`, publishes the GitHub release, attaches `forgeron-font-X.Y.Z.tgz`, publishes to npm (trusted publishing, `-f npm=false` to skip) and deploys `apps/font` to `font.forgeron.sh`. The repository keeps version `0.0.0`: a release is a tag, not a commit.
+- Consumers install the tarball of the release: `https://github.com/forgeronsh/font/releases/download/vX.Y.Z/forgeron-font-X.Y.Z.tgz`.
+- The site reads `@forgeron/icons` and `@forgeron/shaders` from the release tarballs of `forgeronsh/ui`; bump those URLs in `apps/font/package.json` when they change.

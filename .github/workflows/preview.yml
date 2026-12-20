@@ -1,0 +1,95 @@
+# A preview of the font site for every pull request that touches it: a Worker version is uploaded
+# (`wrangler versions upload`: it is not deployed, production does not change) and its link is
+# commented on the pull request.
+#
+# Only for branches of this repository: a fork's pull request gets no secret and runs nothing.
+# The build runs without any secret; the token is given to the upload step alone.
+# The two repository secrets are the ones release.yml deploys with.
+name: Preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "apps/font/**"
+      - "packages/font/**"
+      - ".github/workflows/preview.yml"
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  preview:
+    name: preview font
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write # the comment with the link
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Build
+        working-directory: apps/font
+        run: bun run build
+
+      - name: Upload the version
+        id: upload
+        working-directory: apps/font
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error title=Missing secret::the repository secret $name is not set (Settings, Secrets and variables, Actions). No preview was uploaded."
+              exit 1
+            fi
+          done
+          bun run versions:upload --preview-alias "pr-$PR" --message "pull request $PR"
+          url="$(jq -r 'select(.type == "version-upload") | .preview_alias_url // .preview_url // empty' "$WRANGLER_OUTPUT_FILE_PATH" | tail -n 1)"
+          [ -n "$url" ] || { echo "::error::wrangler printed no preview link (is preview_urls on, and the workers.dev subdomain set?)"; exit 1; }
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the link
+        env:
+          URL: ${{ steps.upload.outputs.url }}
+        run: |
+          for _ in 1 2 3 4 5 6; do
+            code="$(curl -s -o /dev/null -w '%{http_code}' "$URL" || true)"
+            [ "$code" = "200" ] && exit 0
+            sleep 10
+          done
+          echo "::error::$URL answers HTTP $code, not 200"; exit 1
+      # One comment per site, updated in place on every push.
+      - name: Comment the link
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SITE: font
+          URL: ${{ steps.upload.outputs.url }}
+        run: |
+          set -euo pipefail
+          marker="<!-- preview-$SITE -->"
+          body="$marker"$'\n'"**Preview of $SITE** (Cloudflare Worker version, not production): $URL"
+          existing="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+            --jq "[.[] | select(.body | startswith(\"$marker\")) | .id][0] // empty")"
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existing" -f body="$body" --silent
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" --silent
+          fi

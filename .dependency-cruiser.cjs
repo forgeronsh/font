@@ -13,7 +13,7 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "(^|/)(node_modules|dist)/" },
-    exclude: "(^|/)(node_modules|dist|\\.wrangler)/",
+    exclude: "(^|/)(node_modules|dist|\\.astro|\\.wrangler)/",
     tsPreCompilationDeps: true,
     tsConfig: { fileName: "tsconfig.json" },
     enhancedResolveOptions: {

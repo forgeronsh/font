@@ -1,7 +1,15 @@
-# Releases by hand, from the Actions tab or `gh workflow run release.yml -f version=1.2.3`:
-# checks that ci-ok is green on the head of main and that the version is above the last one,
-# then tags that commit and publishes the GitHub release, its notes generated from the pull
-# requests merged since the last release. No release pull request and no changelog file.
+# Releases @forgeron/font by hand, from the Actions tab or
+#   gh workflow run release.yml -f version=0.2.0
+# (add -f dry_run=true to rehearse everything but the tag, the publication and the deployment).
+# It checks that ci-ok is green on the head of main and that the version is above the last tag,
+# tags that commit `vX.Y.Z`, publishes the GitHub release (notes from the pull requests merged since
+# the last tag), publishes the package to npm with provenance (trusted publishing, no token),
+# attaches the packed package (.tgz) to the GitHub release and deploys the site (font.forgeron.sh)
+# to Cloudflare. With npm=false it skips npm: the tarball on the release is then the way to install
+# the package (see the README). No release pull request and no changelog file.
+#
+# Secrets: none for npm (OIDC). CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, repository secrets,
+# for the deployment only; a missing one stops the job with a message that names it.
 name: Release
 
 on:
@@ -11,6 +19,16 @@ on:
         description: The version to release, without the v (1.2.3)
         required: true
         type: string
+      dry_run:
+        description: Rehearse only, from the head of main - no tag, no npm publication (npm publish --dry-run), no deployment
+        required: false
+        type: boolean
+        default: false
+      npm:
+        description: Publish to npm (false - only the tarball attached to the GitHub release)
+        required: false
+        type: boolean
+        default: true
 
 # Two releases never run at the same time.
 concurrency:
@@ -38,6 +56,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
           fail() { echo "::error::$1"; exit 1; }
@@ -52,33 +71,150 @@ jobs:
             [ "$(printf '%s\n%s\n' "$last" "$VERSION" | sort -V | tail -n 1)" = "$VERSION" ] \
               && [ "$last" != "$VERSION" ] || fail "$VERSION is not above the last release, $last"
           fi
-          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "v$VERSION" --generate-notes
-          echo "tag_name=v$VERSION" >> "$GITHUB_OUTPUT"
+          tag="v$VERSION"
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: would tag $tag on $GITHUB_SHA (last release: ${last:-none})." >> "$GITHUB_STEP_SUMMARY"
+            echo "tag_name=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          notes=()
+          [ -n "$last" ] && notes=(--notes-start-tag "v$last")
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "@forgeron/font $VERSION" --generate-notes "${notes[@]}"
+          echo "tag_name=$tag" >> "$GITHUB_OUTPUT"
 
-  # Publishing, once the project has something to publish (npm, crates.io, a binary…). It builds
-  # at the release's tag. The build is attested (SLSA provenance,
-  # `gh attestation verify <file> -R <owner>/<repo>`) and attached to the GitHub release.
-  #
-  # publish:
-  #   needs: release
-  #   runs-on: ubuntu-latest
-  #   timeout-minutes: 20
-  #   permissions:
-  #     contents: write      # attach the files to the release
-  #     id-token: write      # sign the attestation
-  #     attestations: write  # store it
-  #   steps:
-  #     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-  #       with:
-  #         ref: ${{ needs.release.outputs.tag_name }}
-  #         persist-credentials: false
-  #     - uses: ./.github/actions/setup
-  #     - run: ./scripts/build
-  #     - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-  #       with:
-  #         subject-path: dist/*
-  #     - env:
-  #         GH_TOKEN: ${{ github.token }}
-  #         TAG: ${{ needs.release.outputs.tag_name }}
-  #       run: gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY"
+  # Builds the package at the release's tag (at the head of main for a dry run), stages it
+  # (scripts/stage-package.ts: the version and the publishConfig fields written in) and
+  # publishes it. The `production` environment is the one the npm trusted publisher names.
+  publish:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing (OIDC) and the provenance
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.tag_name || github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Check npm
+        run: |
+          set -euo pipefail
+          v="$(npm --version)"
+          echo "npm $v"
+          [ "$(printf '%s\n11.5.1\n' "$v" | sort -V | head -n 1)" = "11.5.1" ] \
+            || { echo "::error::npm $v is older than 11.5.1, which trusted publishing needs: raise node in .prototools"; exit 1; }
+      - name: Build and check
+        run: |
+          (cd packages/font && bun x tsdown)
+          bun scripts/publint.ts
+      - name: Stage
+        env:
+          VERSION: ${{ inputs.version }}
+        run: bun scripts/stage-package.ts "$VERSION" "$RUNNER_TEMP/stage"
+      # The same bytes npm receives, kept for the GitHub release (job attach).
+      - name: Pack
+        working-directory: ${{ runner.temp }}/stage
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pack"
+          npm pack --pack-destination "$RUNNER_TEMP/pack"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tarball
+          path: ${{ runner.temp }}/pack/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+      - name: Publish to npm
+        if: ${{ inputs.npm }}
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        working-directory: ${{ runner.temp }}/stage
+        run: |
+          set -euo pipefail
+          if [ "$DRY_RUN" = "true" ]; then
+            npm publish --dry-run --access public --provenance=false
+            echo "Dry run: nothing was published." >> "$GITHUB_STEP_SUMMARY"
+          else
+            npm publish --access public --provenance
+          fi
+      - name: What to check when npm refuses
+        if: failure()
+        run: |
+          {
+            echo "### npm publication failed"
+            echo
+            echo "For a first publication, or a 404 / E403 / ENEEDAUTH: the package must exist and its npm trusted publisher must be"
+            echo "GitHub Actions, user forgeronsh, repository font, workflow release.yml, environment production"
+            echo "(npmjs.com, @forgeron/font, Settings, Trusted publisher)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Attaches the tarball to the GitHub release, so that the package installs from a URL even when it
+  # is not (yet) on npm: a job of its own, the only one besides release that may write.
+  attach:
+    needs: [release, publish]
+    if: ${{ needs.release.outputs.tag_name != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # the release asset
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tarball
+          path: tarball
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag_name }}
+        run: gh release upload "$TAG" tarball/*.tgz --repo "$GITHUB_REPOSITORY" --clobber
+
+  # The site follows the release of the package it specimens. Production is only ever deployed from
+  # a release tag.
+  deploy:
+    needs: [release, publish]
+    # A refused npm publication does not hold the site back: the job waits for publish, whatever
+    # its result, and only needs the tag and the GitHub release to exist.
+    if: ${{ !cancelled() && needs.release.result == 'success' && !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    permissions:
+      contents: read
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.tag_name }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # The build sees no secret.
+      - name: Build the site
+        working-directory: apps/font
+        run: bun run build
+      - name: Deploy to production
+        working-directory: apps/font
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error title=Missing secret::the repository secret $name is not set (Settings, Secrets and variables, Actions). Nothing was deployed."
+              exit 1
+            fi
+          done
+          bun run deploy

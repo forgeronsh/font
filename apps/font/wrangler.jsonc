@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "forgeron-font",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "font.forgeron.sh", "custom_domain": true }],
+  // Production is font.forgeron.sh (a release of @forgeron/font). A pull request uploads a version
+  // that is not deployed and answers on its own https://<prefix>-forgeron-font.<account>.workers.dev.
+  "workers_dev": false,
+  "preview_urls": true,
+}

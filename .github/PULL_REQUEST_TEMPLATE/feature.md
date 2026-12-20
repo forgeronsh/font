@@ -8,7 +8,7 @@
 
 - [ ] `./scripts/check` passes
 - [ ] tests cover the new behaviour
-- [ ] documentation updated (README, docs/)
+- [ ] documentation updated (README)
 - [ ] no secret, no new dependency without a reason
 
 ## Breaking change
