@@ -15,18 +15,38 @@
 </p>
 
 <p align="center">
-  <a href="docs/white-paper.md">White paper</a> ·
-  <a href="docs/README.md">Docs</a> ·
-  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="SECURITY.md">Security</a>
 </p>
 
 ## About
 
-One paragraph: what font is, who it is for, and what it does not do.
+font holds **Forgeron Sans**, the pixel typeface of the brand, drawn on a 5-pixel grid, and its site at [font.forgeron.sh](https://font.forgeron.sh): specimen, glyph set, type tester and downloads (the three OTF files, the SIL Open Font License 1.1).
 
-Status: design. The thesis is in the [white paper](docs/white-paper.md), the layout in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- `packages/font`: `@forgeron/font`, the glyph table and `textSvg`, which sets a text as a static SVG that follows `currentColor`. Used by `@forgeron/ui` (pixel text, logo) and by the blueprint scenes.
+- `apps/font`: the specimen and download site.
+
+It holds no component, icon or shader: those stay in [forgeronsh/ui](https://github.com/forgeronsh/ui).
+
+## Installing
+
+Each release attaches the packed package to its [GitHub release](https://github.com/forgeronsh/font/releases), the same tarball npm receives:
+
+```json
+{
+  "dependencies": {
+    "@forgeron/font": "https://github.com/forgeronsh/font/releases/download/v0.2.0/forgeron-font-0.2.0.tgz"
+  }
+}
+```
+
+```ts
+import { textSvg } from "@forgeron/font";
+
+textSvg("Forgeron"); // <svg viewBox="0 0 … 7" fill="currentColor" …>
+```
+
+The OTF files for a page or an app are on [font.forgeron.sh](https://font.forgeron.sh).
 
 ## Getting started
 

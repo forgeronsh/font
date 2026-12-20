@@ -1,0 +1,25 @@
+{
+  "name": "@forgeron/font-site",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "wrangler deploy",
+    "versions:upload": "wrangler versions upload"
+  },
+  "dependencies": {
+    "@forgeron/icons": "https://github.com/forgeronsh/ui/releases/download/icons-v0.1.1/forgeron-icons-0.1.1.tgz",
+    "@forgeron/shaders": "https://github.com/forgeronsh/ui/releases/download/shaders-v0.1.0/forgeron-shaders-0.1.0.tgz",
+    "astro": "7.5.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@font/tsconfig": "workspace:*",
+    "@types/node": "24.19.2",
+    "wrangler": "4.173.1"
+  }
+}

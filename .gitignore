@@ -10,3 +10,4 @@ node_modules/
 .moon/docker/
 .wrangler/
 target/
+.astro/

@@ -1,10 +1,12 @@
 #!/usr/bin/env sh
 # Build: CI runs it in the `build` job, `scripts/check` locally.
-# What the build produces goes to dist/: CI keeps it as the run's artifact, and the release
-# workflow can attest and publish it.
+# What the build produces goes to dist/ (never committed): CI keeps it as the run's artifact,
+# and the release workflow can attest and publish it.
 set -eu
 cd "$(dirname "$0")/.."
 
-# The packages are not compiled (`exports` points at src/): an app adds its build task to its
-# moon.yml, and this script runs them with `moon run :build`.
-echo "build: no app to build yet"
+# The packages are not compiled inside the workspace (`exports` points at src/), but a published
+# one is built with tsdown into its own dist/: moon runs the `build` task of
+# each package and each site, then publint checks every package as it is packed.
+bun x moon run :build
+bun scripts/publint.ts

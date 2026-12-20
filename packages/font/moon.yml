@@ -1,0 +1,10 @@
+$schema: "https://moonrepo.dev/schemas/project.json"
+
+language: typescript
+
+tasks:
+  # The published files: tsdown writes dist/ (UI-18); the workspace keeps reading src/.
+  build:
+    command: tsdown
+    inputs: ["src/**/*", "tsconfig.json", "tsdown.config.ts", "package.json"]
+    outputs: ["dist"]
