@@ -2,7 +2,7 @@
   "name": "font",
   "version": "0.0.0",
   "private": true,
-  "description": "The Forgeron Sans pixel typeface and its site",
+  "description": "The Forgeron Pixel and Forgeron Text typefaces and their site",
   "license": "Apache-2.0",
   "workspaces": [
     "apps/*",

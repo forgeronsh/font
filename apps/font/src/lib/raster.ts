@@ -1,7 +1,7 @@
 import type { Contour, FontFile, FontGlyph } from "./otf";
 
 /**
- * Forgeron Sans is drawn on a pixel grid: every outline point and every advance is a multiple of
+ * Forgeron Pixel is drawn on a pixel grid: every outline point and every advance is a multiple of
  * one grid unit. These helpers find that unit in the files and turn outlines back into pixels.
  */
 

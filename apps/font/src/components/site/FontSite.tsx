@@ -1,5 +1,5 @@
-// The proposed font.forgeron.sh, drawn with the kit's real components. Desktop only. Every control
-// works: hero you can type in, tester, weights, glyph inspector, comparison, install tabs, licence.
+// font.forgeron.sh, drawn with the kit's real components. Desktop only. Every control works: hero you
+// can type in, tester, weights, glyph inspector, the three families, install tabs, licence.
 import {
   Badge,
   Button,
@@ -35,12 +35,39 @@ import {
 } from "react";
 import "@forgeron/ui/styles.css";
 import "../../styles/site.css";
-import { embolden, FORGERON_SANS, type Glyph } from "@forgeron/font";
+import { embolden, FORGERON_PIXEL, type Glyph } from "@forgeron/font";
 
 const WEIGHT_META = [
   { value: "400", name: "Regular", note: "Running text at 10 to 20 px, labels, indices." },
   { value: "500", name: "Medium", note: "The weight of the kit's titles and eyebrows." },
-  { value: "700", name: "Bold", note: "The heaviest stroke, for display sizes." },
+  { value: "700", name: "Bold", note: "A full pixel heavier, for display sizes." },
+  {
+    value: "900",
+    name: "Black",
+    note: "Two pixels heavier: the heaviest stroke, for the largest sizes.",
+  },
+] as const;
+
+/** The three families, as the page sets a line in each. */
+const FAMILIES = [
+  {
+    id: "pixel",
+    name: "Forgeron Pixel",
+    css: '"Forgeron Pixel"',
+    role: "Titles, figures, labels",
+  },
+  {
+    id: "mono",
+    name: "Forgeron Pixel Mono",
+    css: '"Forgeron Pixel Mono"',
+    role: "Code, commands, data",
+  },
+  {
+    id: "text",
+    name: "Forgeron Text",
+    css: '"Forgeron Text"',
+    role: "Interface and running text",
+  },
 ] as const;
 
 interface FileInfo {
@@ -50,8 +77,14 @@ interface FileInfo {
   readonly sha256: string;
 }
 export interface SiteData {
+  /** Version of Forgeron Pixel, which names the release of the files. */
   readonly version: string;
+  /** Forgeron Pixel, one file per weight (Regular, Medium, Bold, Black). */
   readonly files: readonly FileInfo[];
+  readonly mono: { readonly version: string; readonly files: readonly FileInfo[] };
+  readonly text: { readonly version: string; readonly files: readonly FileInfo[] };
+  /** Characters of Forgeron Pixel. */
+  readonly glyphs: number;
   readonly archive: FileInfo;
 }
 const formatBytes = (b: number) => (b < 1000 ? `${b} B` : `${(b / 1000).toFixed(1)} kB`);
@@ -59,10 +92,13 @@ const WEIGHTS = WEIGHT_META;
 const Data = createContext<SiteData>({
   version: "",
   files: [],
+  mono: { version: "", files: [] },
+  text: { version: "", files: [] },
+  glyphs: 0,
   archive: { name: "", href: "", bytes: 0, sha256: "" },
 });
 const useFile = (i: number) => useContext(Data).files[i];
-const CHARS = Object.keys(FORGERON_SANS);
+const CHARS = Object.keys(FORGERON_PIXEL);
 const GROUPS: Array<[string, (c: string) => boolean]> = [
   ["Uppercase", (c) => /^[A-Z]$/.test(c)],
   ["Lowercase", (c) => /^[a-z]$/.test(c)],
@@ -87,7 +123,7 @@ function shapeOf(text: string, bold: boolean) {
   let x = 0;
   const cells: Array<[number, number]> = [];
   for (const ch of text) {
-    let g: Glyph = FORGERON_SANS[ch] ?? FORGERON_SANS[" "]!;
+    let g: Glyph = FORGERON_PIXEL[ch] ?? FORGERON_PIXEL[" "]!;
     if (bold) g = embolden(g);
     g.rows.forEach((row, r) => {
       for (let c = 0; c < row.length; c++) if (row[c] === "#") cells.push([x + c, g.top + r + 2]);
@@ -110,8 +146,8 @@ const GUIDES: Array<[number, string, string]> = [
 /* ---------- hero: type in the drawing itself ---------- */
 
 function Hero({ onGet }: { onGet: () => void }) {
-  const { version: VERSION } = useContext(Data);
-  const [text, setText] = useState("Forgeron Sans");
+  const { version: VERSION, glyphs } = useContext(Data);
+  const [text, setText] = useState("Forgeron Pixel");
   const [focus, setFocus] = useState(false);
   const [bold, setBold] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -164,7 +200,7 @@ function Hero({ onGet }: { onGet: () => void }) {
         <input
           ref={input}
           className="fg-visually-hidden"
-          aria-label="Type in Forgeron Sans"
+          aria-label="Type in Forgeron Pixel"
           value={text}
           maxLength={40}
           onFocus={() => setFocus(true)}
@@ -175,8 +211,9 @@ function Hero({ onGet }: { onGet: () => void }) {
       <div className="ft-hero-foot">
         <div className="fg-b-col ft-gap8">
           <p className="ft-hero-lead">
-            The pixel typeface of Forgeron. Drawn on a 5-pixel grid, sharp at every tenth of a size,
-            free under the Open Font License.
+            Forgeron Pixel, the character typeface of Forgeron, with its fixed-width Mono and
+            Forgeron Text for reading. Drawn on a 5-pixel grid, sharp at every tenth of a size, free
+            under the Open Font License.
           </p>
           <span className="fg-faint ft-row ft-gap8">
             <Kbd>Click</Kbd> the drawing and type: it is the glyph table itself, not a picture.
@@ -184,7 +221,7 @@ function Hero({ onGet }: { onGet: () => void }) {
         </div>
         <div className="ft-row ft-gap8">
           <Button variant="primary" size="lg" onClick={onGet}>
-            Get Forgeron Sans
+            Get the fonts
           </Button>
           <Button size="lg" href="https://github.com/forgeronsh/font">
             GitHub
@@ -193,8 +230,8 @@ function Hero({ onGet }: { onGet: () => void }) {
       </div>
       <div className="ft-facts">
         {[
-          ["Weights", "3", "Regular, Medium, Bold"],
-          ["Glyphs", "123", "Latin, French accents, arrows, €"],
+          ["Weights", "4", "Regular, Medium, Bold, Black"],
+          ["Glyphs", String(glyphs), "Latin, French set, arrows, €"],
           ["Grid", "5 × 7", "Capitals 7 px, x-height 5 px"],
           ["Sharp at", "×10 px", "1 pixel = 0.1 em"],
           ["Licence", "OFL-1.1", "Free, commercial use included"],
@@ -252,11 +289,13 @@ function Head({
 /* ---------- tester ---------- */
 
 function Tester({ text, setText }: { text: string; setText: (t: string) => void }) {
+  const [family, setFamily] = useState<string>(FAMILIES[0].id);
   const [weight, setWeight] = useState("500");
   const [size, setSize] = useState(60);
   const [sharp, setSharp] = useState(true);
   const [upper, setUpper] = useState("as");
   const [surface, setSurface] = useState("paper");
+  const isText = family === "text";
   const crisp = size % 10 === 0;
   const px = size / 10;
   return (
@@ -264,11 +303,17 @@ function Tester({ text, setText }: { text: string; setText: (t: string) => void 
       <Head
         index="0.1"
         title="Type tester"
-        lead="Write anything. Sizes snap to multiples of ten so every pixel lands on a whole screen pixel; turn it off to see why it matters."
+        lead="Write anything, in any of the three families. The pixel faces snap to multiples of ten so every pixel lands on a whole screen pixel; turn it off to see why it matters."
         aside={<span className="ft-mono">{text.length} chars</span>}
       />
       <div className="ft-tester fg-slab">
         <div className="ft-toolbar">
+          <Segmented
+            label="Family"
+            value={family}
+            onChange={setFamily}
+            options={FAMILIES.map((f) => ({ value: f.id, label: f.name }))}
+          />
           <Segmented
             label="Weight"
             value={weight}
@@ -321,11 +366,12 @@ function Tester({ text, setText }: { text: string; setText: (t: string) => void 
         </div>
         <textarea
           className={`ft-area ft-area-${surface}`}
-          aria-label="Your text in Forgeron Sans"
+          aria-label="Your text in Forgeron Pixel, Forgeron Pixel Mono or Forgeron Text"
           spellCheck={false}
           value={text}
           onChange={(e) => setText(e.currentTarget.value)}
           style={{
+            fontFamily: FAMILIES.find((f) => f.id === family)?.css,
             fontWeight: Number(weight),
             fontSize: size,
             lineHeight: `${size * 1.3}px`,
@@ -347,8 +393,12 @@ function Tester({ text, setText }: { text: string; setText: (t: string) => void 
           </span>
           <span className="fg-grow" />
           <span className="ft-row ft-gap8 ft-mono fg-faint">
-            <Led tone={crisp ? "success" : "warning"} />
-            {crisp ? `Sharp · 1 pixel = ${px} px` : `Blurred · 1 pixel = ${px.toFixed(1)} px`}
+            <Led tone={isText || crisp ? "success" : "warning"} />
+            {isText
+              ? "Variable weight, any size"
+              : crisp
+                ? `Sharp · 1 pixel = ${px} px`
+                : `Blurred · 1 pixel = ${px.toFixed(1)} px`}
           </span>
         </div>
       </div>
@@ -374,9 +424,9 @@ function Weights({ text }: { text: string }) {
     <div className="ft-sec">
       <Head
         index="0.2"
-        title="Three weights"
-        lead="Regular for small text and labels, Medium for the titles of the Forgeron kit, Bold for display sizes. Each name is written in its own weight."
-        aside={<span className="ft-mono">400 · 500 · 700</span>}
+        title="Four weights"
+        lead="Forgeron Pixel in Regular for small text and labels, Medium for the titles of the Forgeron kit, Bold and Black for display sizes. Each name is written in its own weight. Forgeron Pixel Mono has Regular and Bold; Forgeron Text is one variable file from 100 to 900."
+        aside={<span className="ft-mono">400 · 500 · 700 · 900</span>}
       />
       <ul className="ft-weights">
         {WEIGHTS.map((w, i) => (
@@ -415,7 +465,7 @@ function Inspector({
   bold: boolean;
   setBold: (b: boolean) => void;
 }) {
-  let g: Glyph = FORGERON_SANS[ch] ?? FORGERON_SANS[" "]!;
+  let g: Glyph = FORGERON_PIXEL[ch] ?? FORGERON_PIXEL[" "]!;
   if (bold) g = embolden(g);
   const w = g.rows[0]?.length ?? 3;
   const cols = w + 2;
@@ -588,16 +638,7 @@ function Sizes() {
 
 /* ---------- comparison ---------- */
 
-const FACES = [
-  {
-    id: "fs",
-    name: "Forgeron Sans",
-    css: "var(--font-pixel-face)",
-    role: "Titles, indices, labels, figures",
-  },
-  { id: "geist", name: "Geist", css: "var(--font-sans)", role: "Interface and running text" },
-  { id: "mono", name: "Geist Mono", css: "var(--font-mono)", role: "Code, commands, identifiers" },
-] as const;
+const FACES = FAMILIES;
 
 function Compare({ text }: { text: string }) {
   const [mode, setMode] = useState("pair");
@@ -606,8 +647,8 @@ function Compare({ text }: { text: string }) {
     <div className="ft-sec">
       <Head
         index="0.5"
-        title="Next to Geist"
-        lead="Forgeron Sans is the display face of the Forgeron kit; Geist and Geist Mono carry the reading. See your line in the three, or the three working together."
+        title="Three families"
+        lead="Forgeron Pixel is the character of the Forgeron kit, Forgeron Pixel Mono carries code and data, Forgeron Text carries the reading. See your line in the three, or the three working together."
         aside={
           <Segmented
             label="Comparison"
@@ -644,8 +685,8 @@ function Compare({ text }: { text: string }) {
                 <span className="ft-pair-title">{line}</span>
               </CardTitle>
               <CardDescription>
-                Body in Geist: three apps answer from the Organization server, the nightly backup
-                ran at 03:00 and kept 30 days.
+                Body in Forgeron Text: three apps answer from the Organization server, the nightly
+                backup ran at 03:00 and kept 30 days.
               </CardDescription>
             </CardHeader>
             <CardContent className="fg-b-col ft-gap8">
@@ -682,26 +723,52 @@ function Compare({ text }: { text: string }) {
 /* ---------- install ---------- */
 
 const CSS_SNIPPET = `@font-face {
-  font-family: "Forgeron Sans";
-  src: url("/fonts/ForgeronSans-Medium.otf") format("opentype");
+  font-family: "Forgeron Pixel";
+  src: url("/fonts/ForgeronPixel-Medium.otf") format("opentype");
   font-weight: 500;
   font-display: swap;
 }
-h1 { font: 500 70px/1 "Forgeron Sans"; }`;
+@font-face {
+  font-family: "Forgeron Text";
+  src: url("/fonts/ForgeronText[wght].woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+h1 { font: 500 70px/1 "Forgeron Pixel"; }
+body { font: 400 16px/1.5 "Forgeron Text"; }`;
+
+const PACKAGE_SNIPPET = `@import "@forgeron/font/fonts.css";
+
+h1 { font: 700 40px/1 "Forgeron Pixel"; }
+body { font: 400 16px/1.5 "Forgeron Text"; }
+code { font: 400 20px/1 "Forgeron Pixel Mono"; }`;
 
 const RELEASE = "0.3.0";
 const TARBALL = `https://github.com/forgeronsh/font/releases/download/v${RELEASE}/forgeron-font-${RELEASE}.tgz`;
 
 function Install({ installRef }: { installRef: RefObject<HTMLDivElement | null> }) {
   const [tab, setTab] = useState("download");
-  const { files, archive } = useContext(Data);
+  const { files, mono, text, archive } = useContext(Data);
+  const downloads = [
+    ...files.map((f, i) => ({
+      f,
+      family: FAMILIES[0].css,
+      weight: Number(WEIGHTS[i]?.value ?? 400),
+    })),
+    ...mono.files.map((f) => ({
+      f,
+      family: FAMILIES[1].css,
+      weight: f.name.includes("Bold") ? 700 : 400,
+    })),
+    ...text.files.map((f) => ({ f, family: FAMILIES[2].css, weight: 400 })),
+  ];
   return (
     <div className="ft-sec" ref={installRef}>
       <Head
         index="0.6"
         title="Get it"
-        lead="Download the files, serve them on the web, draw it as SVG from code, or take nothing at all: the Forgeron kit already ships it."
-        aside={<span className="ft-mono">OTF · SVG · npm tarball</span>}
+        lead="Download the files, serve them on the web, take them from the npm package, or draw the pixel face as SVG from code."
+        aside={<span className="ft-mono">OTF · TTF · WOFF2 · SVG · npm tarball</span>}
       />
       <div className="ft-install">
         <Tabs
@@ -717,19 +784,20 @@ function Install({ installRef }: { installRef: RefObject<HTMLDivElement | null> 
         >
           {tab === "download" ? (
             <div className="fg-b-col ft-gap12">
-              {files.map((f, i) => (
+              {downloads.map(({ f, family, weight }) => (
                 <div key={f.name} className="fg-slab ft-file">
-                  <span
-                    className="ft-file-aa"
-                    style={{ fontWeight: Number(WEIGHTS[i]?.value ?? 400) }}
-                  >
+                  <span className="ft-file-aa" style={{ fontFamily: family, fontWeight: weight }}>
                     Aa
                   </span>
                   <div className="fg-b-col">
                     <b>{f.name}</b>
                     <span className="fg-faint ft-mono">
-                      OpenType · {formatBytes(f.bytes)} · SHA-256 {f.sha256.slice(0, 8)}…
-                      {f.sha256.slice(-8)}
+                      {f.name.endsWith(".otf")
+                        ? "OpenType"
+                        : f.name.endsWith(".ttf")
+                          ? "TrueType, variable"
+                          : "WOFF2, variable"}{" "}
+                      · {formatBytes(f.bytes)} · SHA-256 {f.sha256.slice(0, 8)}…{f.sha256.slice(-8)}
                     </span>
                   </div>
                   <span className="fg-grow" />
@@ -740,7 +808,7 @@ function Install({ installRef }: { installRef: RefObject<HTMLDivElement | null> 
               ))}
               <div className="ft-row ft-gap8">
                 <Button variant="primary" href={archive.href} download>
-                  All weights, .zip
+                  All the fonts, .zip
                 </Button>
                 <span className="fg-faint">{formatBytes(archive.bytes)}, with the licence.</span>
               </div>
@@ -748,9 +816,10 @@ function Install({ installRef }: { installRef: RefObject<HTMLDivElement | null> 
           ) : null}
           {tab === "web" ? (
             <div className="fg-b-col ft-gap12">
-              <CopyBlock label="CSS" value={CSS_SNIPPET} />
+              <CopyBlock label="From the npm package" value={PACKAGE_SNIPPET} />
+              <CopyBlock label="Or from files you serve yourself" value={CSS_SNIPPET} />
               <span className="fg-faint">
-                Serve the OTF files yourself. Use sizes that are multiples of 10 px for sharp edges.
+                Use sizes that are multiples of 10 px for the sharpest edges of the pixel faces.
               </span>
             </div>
           ) : null}
@@ -766,8 +835,8 @@ function Install({ installRef }: { installRef: RefObject<HTMLDivElement | null> 
                 value={`import { textSvg } from "@forgeron/font";\n\ntextSvg("Forgeron"); // <svg viewBox="0 0 … 7" fill="currentColor">`}
               />
               <span className="fg-faint">
-                The package holds the glyph table, measuring and pixel bold. On npm once trusted
-                publishing is set up.
+                The package holds the font files with their stylesheet (fonts.css), the glyph table,
+                measuring and pixel bold. On npm once trusted publishing is set up.
               </span>
             </div>
           ) : null}
@@ -809,7 +878,7 @@ function Licence() {
       <Head
         index="0.7"
         title="Free, under the Open Font License"
-        lead="SIL Open Font License 1.1, © 2026 forgeron.sh. The usual licence of open fonts: Inter, IBM Plex, Geist, most of Google Fonts."
+        lead="SIL Open Font License 1.1, © 2026 forgeron.sh. The usual licence of open fonts: IBM Plex, most of Google Fonts."
         aside={<Badge tone="success">OFL-1.1</Badge>}
       />
       <div className="ft-licence">
@@ -855,7 +924,7 @@ function Licence() {
       {open ? (
         <Dialog
           title="SIL Open Font License 1.1"
-          description="Copyright 2026 forgeron.sh. No Reserved Font Name."
+          description="Copyright 2026 forgeron.sh. Forgeron Text is a modified version of Geist (Vercel, basement.studio), renamed. No Reserved Font Name."
           onClose={() => setOpen(false)}
           footer={
             <Button variant="primary" onClick={() => setOpen(false)}>
@@ -883,7 +952,7 @@ const NAV = [
   ["tester", "Tester"],
   ["weights", "Weights"],
   ["glyphs", "Glyphs"],
-  ["compare", "Compare"],
+  ["compare", "Families"],
   ["install", "Install"],
   ["licence", "Licence"],
 ] as const;
@@ -949,7 +1018,7 @@ export function FontSite({ data }: { data: SiteData }) {
           <section ref={mark("tester")}>
             <Tester text={text} setText={setText} />
           </section>
-          <Band n="0.2" name="Weights" meta="Regular · Medium · Bold" />
+          <Band n="0.2" name="Weights" meta="Regular · Medium · Bold · Black" />
           <section ref={mark("weights")}>
             <Weights text={text} />
           </section>
@@ -958,7 +1027,7 @@ export function FontSite({ data }: { data: SiteData }) {
             <Glyphs />
             <Sizes />
           </section>
-          <Band n="0.5" name="Compare" meta="with Geist and Geist Mono" />
+          <Band n="0.5" name="Compare" meta="Pixel · Pixel Mono · Text" />
           <section ref={mark("compare")}>
             <Compare text={text} />
           </section>
@@ -972,7 +1041,7 @@ export function FontSite({ data }: { data: SiteData }) {
           </section>
           <footer className="ft-footer">
             <Logo size={20} />
-            <span className="fg-faint">Forgeron Sans {data.version} · © 2026 forgeron.sh</span>
+            <span className="fg-faint">Forgeron Pixel {data.version} · © 2026 forgeron.sh</span>
             <span className="fg-grow" />
             <Button size="sm" variant="ghost" href="https://github.com/forgeronsh/font">
               Source

@@ -1,4 +1,17 @@
-/* Forgeron Sans site: placement only, every value a token of @forgeron/ui. */
+/* Forgeron Pixel site: placement only, every value a token of @forgeron/ui. */
+@import "@forgeron/font/fonts.css";
+
+/*
+ * The families of @forgeron/font stand in for the kit's own until the kit ships them: Forgeron Pixel
+ * for the character face, Forgeron Text for reading, Forgeron Pixel Mono for code and data.
+ */
+:root {
+  --font-pixel-face: "Forgeron Pixel";
+  --font-pixel: var(--font-pixel-face), "Forgeron Pixel Mono", ui-monospace, monospace;
+  --font-sans: "Forgeron Text", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Forgeron Pixel Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-bit: var(--font-pixel-face), "Forgeron Pixel Mono", ui-monospace, monospace;
+}
 * {
   box-sizing: border-box;
 }

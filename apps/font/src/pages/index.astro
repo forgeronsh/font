@@ -3,12 +3,15 @@ import { FontSite } from "../components/site/FontSite";
 import { loadSpecimen } from "../lib/specimen";
 
 const { specimen: s } = loadSpecimen();
-const title = "Forgeron Sans: a pixel typeface";
-const description = `Forgeron Sans, the pixel typeface of Forgeron: ${s.weights.length} weights, ${s.codepoints.length} characters on a 5-pixel grid. Free under the Open Font License.`;
+const title = "Forgeron Pixel and Forgeron Text: the typefaces of Forgeron";
+const description = `Forgeron Pixel, the pixel typeface of Forgeron (${s.weights.length} weights, ${s.codepoints.length} characters on a 5-pixel grid), its fixed-width Forgeron Pixel Mono, and Forgeron Text for reading. Free under the Open Font License.`;
 const data = {
   version: s.version,
-  files: s.files.map((f) => ({ name: f.name, href: f.href, bytes: f.bytes, sha256: f.sha256 })),
-  archive: { name: s.archive.name, href: s.archive.href, bytes: s.archive.bytes, sha256: s.archive.sha256 },
+  files: s.files,
+  mono: s.mono,
+  text: s.text,
+  glyphs: s.codepoints.length,
+  archive: s.archive,
 };
 ---
 
@@ -22,7 +25,10 @@ const data = {
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <!-- The anvil on a transparent ground, as on icons.forgeron.sh and ui.forgeron.sh. -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
     <FontSite client:load data={data} />

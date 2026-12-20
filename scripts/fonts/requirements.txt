@@ -1,0 +1,5 @@
+# The Python tools that turn the glyph table and Geist into the font files of packages/font/fonts
+# (`bun scripts/fonts/build.ts`). Exact versions. Install in a throwaway virtual environment:
+#   python3 -m venv "$TMPDIR/fonts-venv" && "$TMPDIR/fonts-venv/bin/pip" install -r scripts/fonts/requirements.txt
+fonttools==4.69.1
+brotli==1.2.1

@@ -1,7 +1,7 @@
 /**
- * A minimal reader of OpenType-CFF files, enough to describe Forgeron Sans from its own files: the
+ * A minimal reader of OpenType-CFF files, enough to describe Forgeron Pixel from its own files: the
  * table directory, `head`, `hhea`, `maxp`, `OS/2`, `name`, `cmap` (formats 4 and 12), `hmtx` and the
- * CFF charset and charstrings. Forgeron Sans is drawn with straight lines only, so the charstring
+ * CFF charset and charstrings. Forgeron Pixel is drawn with straight lines only, so the charstring
  * interpreter knows the move and line operators and refuses anything else (curves, hints, subroutines)
  * rather than guessing.
  */
