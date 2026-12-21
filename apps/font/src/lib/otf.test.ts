@@ -161,11 +161,10 @@ describe("the grid in the files", () => {
         [black, 2],
       ] as const) {
         const got = rasterize(glyphOf(face, ch), 100, 900, -200);
-        if (WIDE.has(ch)) {
-          // Every stem of the regular letter is still a stem, and each is wider.
-          expect([ch, Math.max(...got.map(runs))]).toEqual([ch, Math.max(...reg.map(runs))]);
-          continue;
-        }
+        // Every stem of the regular letter is still a stem (drawn wider for m, w, M and W).
+        const stems = WIDE.has(ch) ? Math.max(...got.map(runs)) : Math.max(...reg.map(runs));
+        expect([ch, stems]).toEqual([ch, Math.max(...reg.map(runs))]);
+        if (WIDE.has(ch)) continue;
         const full = embolden(reg, shift).map(
           (r) => `${r}${".".repeat(got[0]!.length - r.length)}`,
         );

@@ -129,7 +129,7 @@ const WEIGHTS: readonly Weight[] = [
  * a one-cell gap stays a gap, so the three stems of "m" or the arms of "w" and "M" do not fill in
  * at Bold and Black. Rows grow by `shift` cells, as with `embolden`.
  */
-export function boldRows(rows: readonly string[], shift: number): string[] {
+function boldRows(rows: readonly string[], shift: number): string[] {
   return rows.map((row) => {
     const out = [...row, ...Array<string>(shift).fill(".")];
     const runs = [...row.matchAll(/#+/g)];

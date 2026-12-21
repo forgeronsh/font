@@ -18,6 +18,8 @@ import { dosDateTime, zipStore } from "./zip";
  */
 
 const FAMILY = "Forgeron Pixel";
+/** The release the site announces: the version the next tag will carry. */
+export const RELEASE = "0.4.0";
 const WEIGHTS = [
   { style: "Regular", weight: 400 },
   { style: "Medium", weight: 500 },
