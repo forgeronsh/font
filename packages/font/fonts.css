@@ -1,0 +1,61 @@
+/*
+ * The font files of @forgeron/font as @font-face rules: import this stylesheet, then use the
+ * families by name. Forgeron Pixel is the character face (titles, figures, labels), Forgeron Pixel
+ * Mono its fixed-width variant (code and data), Forgeron Text the readable one (running text).
+ *
+ *   @import "@forgeron/font/fonts.css";
+ *   h1 { font: 700 40px/1 "Forgeron Pixel"; }
+ *   body { font: 400 16px/1.5 "Forgeron Text"; }
+ *   code { font: 400 20px/1 "Forgeron Pixel Mono"; }
+ *
+ * A pixel face is sharp at the sizes that are a multiple of 10 CSS px (20 for Medium).
+ */
+@font-face {
+  font-family: "Forgeron Pixel";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/ForgeronPixel-Regular.otf") format("opentype");
+}
+@font-face {
+  font-family: "Forgeron Pixel";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./fonts/ForgeronPixel-Medium.otf") format("opentype");
+}
+@font-face {
+  font-family: "Forgeron Pixel";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/ForgeronPixel-Bold.otf") format("opentype");
+}
+@font-face {
+  font-family: "Forgeron Pixel";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("./fonts/ForgeronPixel-Black.otf") format("opentype");
+}
+@font-face {
+  font-family: "Forgeron Pixel Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/ForgeronPixelMono-Regular.otf") format("opentype");
+}
+@font-face {
+  font-family: "Forgeron Pixel Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/ForgeronPixelMono-Bold.otf") format("opentype");
+}
+@font-face {
+  font-family: "Forgeron Text";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/ForgeronText[wght].woff2") format("woff2");
+}

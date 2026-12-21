@@ -1,8 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { FONT_LICENCE, licenceFile } from "../config/licence";
-import oflText from "../config/ofl-1.1.txt?raw";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import { groupCodepoints, type CharGroup } from "./charmap";
 import { toHex } from "./files";
 import { parseFont, versionNumber, type FontFile } from "./otf";
@@ -11,21 +10,35 @@ import { pixelStep } from "./sizes";
 import { dosDateTime, zipStore } from "./zip";
 
 /**
- * Everything the site says about the font, read at build time from the files in `public/fonts`.
- * Only build-time code imports this module (it reads the disk); pages pass what the browser needs
- * as JSON.
+ * Everything the site says about the fonts, read at build time from the files that `@forgeron/font`
+ * ships (`packages/font/fonts`): the one copy, the site holds none of its own. Forgeron Pixel is
+ * parsed glyph by glyph; Forgeron Pixel Mono and Forgeron Text are listed with their sizes and
+ * checksums. Only build-time code imports this module (it reads the disk); pages pass what the
+ * browser needs as JSON.
  */
 
-const FAMILY = "Forgeron Sans";
+const FAMILY = "Forgeron Pixel";
+/** The release the site announces: the version the next tag will carry. */
+export const RELEASE = "0.4.0";
 const WEIGHTS = [
   { style: "Regular", weight: 400 },
   { style: "Medium", weight: 500 },
   { style: "Bold", weight: 700 },
+  { style: "Black", weight: 900 },
 ] as const;
 type Style = (typeof WEIGHTS)[number]["style"];
 
-const fontFileName = (style: Style) => `ForgeronSans-${style}.otf`;
+const fontFileName = (style: Style) => `ForgeronPixel-${style}.otf`;
+const MONO_FILES = ["Regular", "Bold"].map((style) => `ForgeronPixelMono-${style}.otf`);
+const TEXT_FILES = ["ForgeronText[wght].ttf", "ForgeronText[wght].woff2"];
 const LICENCE_FILE = "OFL.txt";
+
+/** Where `@forgeron/font` keeps its font files: next to the stylesheet its exports name. */
+export const packageFontsDir = () =>
+  join(dirname(createRequire(import.meta.url).resolve("@forgeron/font/fonts.css")), "fonts");
+
+/** The URL of a font file on the site, brackets of `[wght]` encoded. */
+const fontHref = (name: string) => `/fonts/${encodeURIComponent(name)}`;
 
 interface WeightData {
   readonly style: Style;
@@ -66,6 +79,10 @@ export interface Specimen {
   readonly groups: readonly { group: CharGroup; cps: readonly number[] }[];
   readonly weights: readonly WeightData[];
   readonly files: readonly FileInfo[];
+  /** Forgeron Pixel Mono: the fixed-width files, and the version of the face. */
+  readonly mono: { readonly version: string; readonly files: readonly FileInfo[] };
+  /** Forgeron Text: the variable font in TrueType and WOFF2. */
+  readonly text: { readonly version: string; readonly files: readonly FileInfo[] };
   readonly licenceFile: FileInfo;
   readonly archive: FileInfo;
 }
@@ -97,16 +114,40 @@ function weightData(style: Style, weight: number, font: FontFile): WeightData {
   };
 }
 
-/** The archive's name: family and version from the Regular file. */
-const archiveName = (version: string) => `ForgeronSans-${version}.zip`;
+/** The archive's name: the version of Forgeron Pixel, which names the release of the files. */
+const archiveName = (version: string) => `ForgeronFonts-${version}.zip`;
 
-/** The licence file, from the single licence constant. */
-export const licenceBytes = () => new TextEncoder().encode(licenceFile(FONT_LICENCE, oflText));
+/** The licence file the package ships: the notices of every family, then the OFL. */
+export const licenceBytes = (dir = packageFontsDir()) =>
+  new Uint8Array(readFileSync(join(dir, LICENCE_FILE)));
+
+/** The version of Forgeron Text, from the `name` table of the TrueType file (`Version 0.1.0`). */
+function textVersion(bytes: Uint8Array): string {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const tables = view.getUint16(4);
+  for (let i = 0; i < tables; i++) {
+    const at = 12 + i * 16;
+    if (String.fromCharCode(...bytes.subarray(at, at + 4)) !== "name") continue;
+    const table = view.getUint32(at + 8);
+    const count = view.getUint16(table + 2);
+    const strings = table + view.getUint16(table + 4);
+    for (let n = 0; n < count; n++) {
+      const rec = table + 6 + n * 12;
+      if (view.getUint16(rec) !== 3 || view.getUint16(rec + 6) !== 5) continue;
+      const start = strings + view.getUint16(rec + 10);
+      let out = "";
+      for (let j = 0; j < view.getUint16(rec + 8); j += 2)
+        out += String.fromCharCode(view.getUint16(start + j));
+      return versionNumber(out);
+    }
+  }
+  throw new Error("Forgeron Text has no version in its name table");
+}
 
 let cache: { dir: string; specimen: Specimen; archive: Uint8Array<ArrayBuffer> } | null = null;
 
-/** Reads, parses and describes the three font files of `dir`. */
-export function loadSpecimen(dir = join(process.cwd(), "public/fonts")): {
+/** Reads, parses and describes the font files of `dir`. */
+export function loadSpecimen(dir = packageFontsDir()): {
   specimen: Specimen;
   archive: Uint8Array<ArrayBuffer>;
 } {
@@ -115,18 +156,27 @@ export function loadSpecimen(dir = join(process.cwd(), "public/fonts")): {
     const bytes = new Uint8Array(readFileSync(join(dir, fontFileName(style))));
     return { style, bytes, font: parseFont(bytes) };
   });
+  const read = (name: string) => new Uint8Array(readFileSync(join(dir, name)));
+  const info = (name: string, bytes: Uint8Array): FileInfo => ({
+    name,
+    href: fontHref(name),
+    bytes: bytes.length,
+    sha256: sha256(bytes),
+  });
+  const mono = MONO_FILES.map((name) => ({ name, bytes: read(name) }));
+  const text = TEXT_FILES.map((name) => ({ name, bytes: read(name) }));
   const regular = raw[0]!.font;
   const version = versionNumber(regular.version);
-  const licence = licenceBytes();
+  const licence = licenceBytes(dir);
+  const folder = `ForgeronFonts-${version}`;
   const archive = zipStore(
     [
-      ...raw.map(({ style, bytes }) => ({
-        name: `ForgeronSans-${version}/${fontFileName(style)}`,
-        data: bytes,
-      })),
-      { name: `ForgeronSans-${version}/${LICENCE_FILE}`, data: licence },
+      ...raw.map(({ style, bytes }) => ({ name: `${folder}/${fontFileName(style)}`, data: bytes })),
+      ...mono.map(({ name, bytes }) => ({ name: `${folder}/${name}`, data: bytes })),
+      ...text.map(({ name, bytes }) => ({ name: `${folder}/${name}`, data: bytes })),
+      { name: `${folder}/${LICENCE_FILE}`, data: licence },
     ],
-    dosDateTime(2026, 11, 16),
+    dosDateTime(2026, 12, 20),
   );
   const codepoints = [...regular.cmap.keys()].sort((a, b) => a - b);
   const specimen: Specimen = {
@@ -142,12 +192,15 @@ export function loadSpecimen(dir = join(process.cwd(), "public/fonts")): {
     codepoints,
     groups: groupCodepoints(codepoints),
     weights: raw.map(({ style, font }, i) => weightData(style, WEIGHTS[i]!.weight, font)),
-    files: raw.map(({ style, bytes }) => ({
-      name: fontFileName(style),
-      href: `/fonts/${fontFileName(style)}`,
-      bytes: bytes.length,
-      sha256: sha256(bytes),
-    })),
+    files: raw.map(({ style, bytes }) => info(fontFileName(style), bytes)),
+    mono: {
+      version: versionNumber(parseFont(mono[0]!.bytes).version),
+      files: mono.map(({ name, bytes }) => info(name, bytes)),
+    },
+    text: {
+      version: textVersion(text[0]!.bytes),
+      files: text.map(({ name, bytes }) => info(name, bytes)),
+    },
     licenceFile: {
       name: LICENCE_FILE,
       href: `/${LICENCE_FILE}`,

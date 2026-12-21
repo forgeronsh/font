@@ -1,6 +1,6 @@
 // Stages @forgeron/font for publication: copies packages/font to a folder, writes the version,
 // replaces the fields npm does not apply by itself (the `publishConfig` ones) and checks that the
-// build is there. Run as `bun scripts/stage-package.ts <version> <out-dir>`; `npm publish <out-dir>`
+// build is there. The font files travel with it (`fonts/`, `fonts.css`), as `files` says. Run as `bun scripts/stage-package.ts <version> <out-dir>`; `npm publish <out-dir>`
 // then publishes that folder as it is. The repository keeps 0.0.0: a release is a tag, not a commit.
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -34,6 +34,8 @@ if (import.meta.main) {
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
   await cp(join(src, "dist"), join(outDir, "dist"), { recursive: true });
+  await cp(join(src, "fonts"), join(outDir, "fonts"), { recursive: true });
+  await cp(join(src, "fonts.css"), join(outDir, "fonts.css"));
   await cp(join(src, "README.md"), join(outDir, "README.md"));
   await cp(join(import.meta.dirname, "..", "LICENSE"), join(outDir, "LICENSE"));
   await writeFile(join(outDir, "package.json"), `${JSON.stringify(staged, null, 2)}\n`);

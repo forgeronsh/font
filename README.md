@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>The Forgeron Sans pixel typeface and its site</strong><br />
+  <strong>The Forgeron Pixel and Forgeron Text typefaces and their site</strong><br />
   <sub>A second, smaller sentence: for whom, and what makes it different.</sub>
 </p>
 
@@ -21,9 +21,9 @@
 
 ## About
 
-font holds **Forgeron Sans**, the pixel typeface of the brand, drawn on a 5-pixel grid, and its site at [font.forgeron.sh](https://font.forgeron.sh): specimen, glyph set, type tester and downloads (the three OTF files, the SIL Open Font License 1.1).
+font holds the two typefaces of Forgeron and their site at [font.forgeron.sh](https://font.forgeron.sh): **Forgeron Pixel** (the character face: titles, figures, labels; drawn on a 5-pixel grid, in Regular, Medium, Bold and Black), **Forgeron Pixel Mono** (its fixed-width variant, for code and data) and **Forgeron Text** (readable text, for now Geist under a name of our own). The site has the specimen, glyph set, type tester and downloads (SIL Open Font License 1.1).
 
-- `packages/font`: `@forgeron/font`, the glyph table and `textSvg`, which sets a text as a static SVG that follows `currentColor`. Used by `@forgeron/ui` (pixel text, logo) and by the blueprint scenes.
+- `packages/font`: `@forgeron/font`, the font files (`fonts/`, with `fonts.css`), the glyph table and `textSvg`, which sets a text as a static SVG that follows `currentColor`. Used by `@forgeron/ui` (pixel text, logo) and by the blueprint scenes.
 - `apps/font`: the specimen and download site.
 
 It holds no component, icon or shader: those stay in [forgeronsh/ui](https://github.com/forgeronsh/ui).
@@ -46,7 +46,7 @@ import { textSvg } from "@forgeron/font";
 textSvg("Forgeron"); // <svg viewBox="0 0 … 7" fill="currentColor" …>
 ```
 
-The OTF files for a page or an app are on [font.forgeron.sh](https://font.forgeron.sh).
+The font files are in the package (`@forgeron/font/fonts.css` declares them) and on [font.forgeron.sh](https://font.forgeron.sh).
 
 ## Getting started
 

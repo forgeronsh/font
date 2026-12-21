@@ -10,7 +10,7 @@ set -eu
 R="repos/forgeronsh/font"
 
 gh api -X PATCH "$R" --silent --input - <<'JSON'
-{"description":"The Forgeron Sans pixel typeface and its site",
+{"description":"The Forgeron Pixel and Forgeron Text typefaces and their site",
  "allow_squash_merge":true,"allow_merge_commit":false,"allow_rebase_merge":false,
  "squash_merge_commit_title":"PR_TITLE","squash_merge_commit_message":"PR_BODY",
  "delete_branch_on_merge":true,"allow_auto_merge":true,"allow_update_branch":true,

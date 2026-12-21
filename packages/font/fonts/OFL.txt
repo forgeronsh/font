@@ -1,3 +1,16 @@
+Copyright (c) 2026 forgeron.sh
+  Forgeron Pixel and Forgeron Pixel Mono, and the changes that make Forgeron Text.
+
+Forgeron Text is a modified version of Geist, renamed by Forgeron. The notices of Geist:
+
+Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
+Copyright (c) 2023 Vercel, in collaboration with basement.studio
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 -----------------------------------------------------------

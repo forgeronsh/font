@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { stageManifest } from "./stage-package.ts";
 
@@ -25,5 +26,19 @@ describe("stageManifest", () => {
 
   it("refuses a version that is not X.Y.Z", () => {
     expect(() => stageManifest(manifest, "v1.2.3")).toThrow("X.Y.Z");
+  });
+});
+
+describe("the real package", () => {
+  const real = JSON.parse(
+    readFileSync(new URL("../packages/font/package.json", import.meta.url), "utf8"),
+  ) as typeof manifest & { files: string[] };
+
+  it("ships the font files and their stylesheet, in the workspace and as published", () => {
+    const staged = stageManifest(real, "1.2.3");
+    expect(staged.files).toEqual(expect.arrayContaining(["dist", "fonts", "fonts.css"]));
+    for (const exports of [real.exports, staged.exports]) {
+      expect(exports).toMatchObject({ "./fonts.css": "./fonts.css", "./fonts/*": "./fonts/*" });
+    }
   });
 });

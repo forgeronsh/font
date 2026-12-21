@@ -1,31 +1,44 @@
 {
   "name": "@forgeron/font",
   "version": "0.0.0",
+  "description": "Forgeron Pixel, Forgeron Pixel Mono and Forgeron Text: the typefaces of Forgeron, as font files and as a glyph table",
   "homepage": "https://github.com/forgeronsh/font/tree/main/packages/font",
-  "license": "Apache-2.0",
+  "license": "Apache-2.0 AND OFL-1.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/forgeronsh/font.git",
     "directory": "packages/font"
   },
   "files": [
-    "dist"
+    "dist",
+    "fonts",
+    "fonts.css"
   ],
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./fonts.css": "./fonts.css",
+    "./fonts/*": "./fonts/*"
   },
   "publishConfig": {
     "exports": {
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
-      }
+      },
+      "./fonts.css": "./fonts.css",
+      "./fonts/*": "./fonts/*"
     },
     "access": "public"
   },
+  "scripts": {
+    "fonts:build": "bun ../../scripts/fonts/build.ts"
+  },
   "devDependencies": {
-    "@font/tsconfig": "workspace:*"
+    "@font/tsconfig": "workspace:*",
+    "@types/node": "24.19.2"
   }
 }

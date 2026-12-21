@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { copyrightNotice, FONT_LICENCE, licenceFile } from "../config/licence";
 import { classify, codepointLabel, groupCodepoints, missingChars } from "./charmap";
 import { formatBytes, shortHash, toHex } from "./files";
 import { cellsPath, embolden, inkBounds, stretchColumns, windingAt } from "./raster";
@@ -136,24 +135,5 @@ describe("zip", () => {
 
   it("encodes DOS dates", () => {
     expect(dosDateTime(1980, 1, 1)).toEqual({ date: 33, time: 0 });
-  });
-});
-
-describe("licence", () => {
-  it("names forgeron.sh as the holder, with no Reserved Font Name", () => {
-    expect(FONT_LICENCE.spdx).toBe("OFL-1.1");
-    expect(FONT_LICENCE.reservedFontName).toBeNull();
-    expect(copyrightNotice(FONT_LICENCE)).toBe("Copyright (c) 2026 forgeron.sh");
-    expect(copyrightNotice({ ...FONT_LICENCE, holder: "X", reservedFontName: "Y" })).toBe(
-      "Copyright (c) 2026 X,\nwith Reserved Font Name Y.",
-    );
-  });
-
-  it("heads the licence text with the notice and the OFL's standard lines", () => {
-    const file = licenceFile(FONT_LICENCE, "BODY\n\n");
-    expect(file.startsWith("Copyright (c) 2026 forgeron.sh\n")).toBe(true);
-    expect(file).not.toContain("to be confirmed");
-    expect(file).toContain("licensed under the SIL Open Font License, Version 1.1.");
-    expect(file.endsWith("BODY\n")).toBe(true);
   });
 });
