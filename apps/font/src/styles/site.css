@@ -30,7 +30,7 @@ body {
 .v2 {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 0 var(--space-8);
+  padding: 0 var(--site-pad, var(--space-8));
 }
 .v2-edit {
   outline: none;
@@ -359,24 +359,113 @@ body {
   }
 }
 
-/* The foot's lockup and its small print, as on the blueprints site. */
-/* The kit draws its own anvil above the about line: the lockup replaces it. */
-.fg-site-foot-about > .fg-logo {
-  display: none;
+/* Tablet and phone, on the steps of the kit's frame (1024 and 640 px). */
+@media (max-width: 1024px) {
+  .v2-sec {
+    padding: var(--space-16) 0 var(--space-12);
+  }
+  .v2-poster h3 {
+    font-size: 80px;
+    line-height: 80px;
+  }
 }
-.v2-foot-lockup {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+@media (max-width: 640px) {
+  .v2-hero {
+    min-height: 0;
+    padding: var(--space-8) 0 var(--space-12);
+    gap: var(--space-12);
+  }
+  .v2-intro p {
+    font-size: 20px;
+    line-height: 30px;
+  }
+  .v2-pair-row {
+    --fs: 60px;
+  }
+  .v2-pair-guides i::after {
+    display: none;
+  }
+  .v2-hero-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+  .v2-hero-foot p {
+    font-size: 16px;
+    line-height: 26px;
+  }
+  .v2-sec {
+    padding: var(--space-12) 0 var(--space-8);
+  }
+  .v2-sec-h {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    margin-bottom: var(--space-8);
+  }
+  .v2-abc {
+    margin-bottom: var(--space-8);
+  }
+  .v2-abc-px {
+    font-size: 40px;
+    line-height: 50px;
+  }
+  .v2-abc-text {
+    font-size: 44px;
+  }
+  .v2-tools {
+    justify-content: flex-start !important;
+  }
+  .v2-weight {
+    font-size: 60px;
+  }
+  .v2-water {
+    margin-top: var(--space-8);
+  }
+  .v2-water p {
+    font-size: 18px !important;
+    line-height: 28px !important;
+  }
+  .v2-charset {
+    font-size: 24px;
+  }
+  .v2-charset button {
+    width: 32px;
+  }
+  .v2-poster {
+    padding: var(--space-8) var(--space-6);
+    min-height: 420px;
+  }
+  .v2-poster-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+  .v2-poster h3 {
+    font-size: 50px;
+    line-height: 50px;
+  }
+  .v2-poster pre {
+    font-size: 13px;
+    line-height: 20px;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .v2-get-row span[style] {
+    font-size: 28px !important;
+    line-height: 36px !important;
+  }
+  .v2-get-row {
+    gap: var(--space-2);
+  }
+}
+
+/* The foot's column titles and small print in the reading face (Pixel is for titles and code). */
+.fg-site-foot-col b {
+  font: 500 14px/1.5 var(--font-text);
   color: var(--ink);
-  margin-bottom: var(--space-4);
+  letter-spacing: 0;
 }
-.v2-made {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.v2-flag {
-  display: block;
-  flex: none;
+.fg-site-foot-mono {
+  font: 400 13px/20px var(--font-text);
 }

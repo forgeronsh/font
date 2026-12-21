@@ -117,6 +117,10 @@ function Head({ title }: { title: string }) {
 function Pixel() {
   const [line, setLine] = useState("Hammer, anvil & fire");
   const [size, setSize] = useState(80);
+  // A phone starts the lines at half size, so a word still fits on one line.
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 640px)").matches) setSize(40);
+  }, []);
   return (
     <section className="v2-sec" id="pixel">
       <Head title="Forgeron Pixel" />
