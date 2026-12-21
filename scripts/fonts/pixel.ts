@@ -3,7 +3,7 @@
  * files (Regular, Medium, Bold and Black, and the fixed-width Mono), as closed straight-line
  * contours in font units. `pixel.py` writes the files from them. Pure functions: no file, no clock.
  */
-import { embolden, FORGERON_PIXEL, type Glyph } from "../../packages/font/src/index.ts";
+import { FORGERON_PIXEL, type Glyph } from "../../packages/font/src/index.ts";
 
 export type Point = readonly [x: number, y: number];
 
@@ -123,6 +123,49 @@ const WEIGHTS: readonly Weight[] = [
   { style: "Black", weight: 900, scale: 1, shift: 2 },
 ];
 
+/**
+ * Pixel bold that keeps the counters open. Every ink run of a row grows `shift` cells to the right
+ * (as `embolden` of the glyph table does), but never into the last empty cell before the next run:
+ * a one-cell gap stays a gap, so the three stems of "m" or the arms of "w" and "M" do not fill in
+ * at Bold and Black. Rows grow by `shift` cells, as with `embolden`.
+ */
+export function boldRows(rows: readonly string[], shift: number): string[] {
+  return rows.map((row) => {
+    const out = [...row, ...Array<string>(shift).fill(".")];
+    const runs = [...row.matchAll(/#+/g)];
+    runs.forEach((run, i) => {
+      const end = run.index + run[0].length; // first cell after the run
+      const next = runs[i + 1]?.index;
+      // The run may grow up to one cell short of the next run; the last run grows freely.
+      const limit =
+        next === undefined ? end + shift : Math.min(end + shift, Math.max(end, next - 1));
+      for (let c = end; c < limit; c++) out[c] = "#";
+    });
+    return out.join("");
+  });
+}
+
+/**
+ * The letters whose strokes cannot grow in place: m, w, M and W have one-cell gaps, so their stems
+ * stay thin when `boldRows` keeps the counters open. Drawn wider instead, with the gaps kept, by
+ * shift (1 = Bold, 2 = Black), in the proportional faces only (a fixed-width cell has no room).
+ */
+const rep = (row: string, n: number) => Array<string>(n).fill(row);
+const WIDE_BOLD: Record<number, Record<string, readonly string[]>> = {
+  1: {
+    m: ["########", ...rep("##.##.##", 4)],
+    w: ["##...##", "##...##", "##.#.##", "##.#.##", ".##.##."],
+    M: ["##...##", "###.###", "##.#.##", "##.#.##", ...rep("##...##", 3)],
+    W: [...rep("##...##", 3), "##.#.##", "##.#.##", "###.###", "##...##"],
+  },
+  2: {
+    m: ["###########", ...rep("###.###.###", 4)],
+    w: ["###...###", "###...###", "###.#.###", "###.#.###", ".###.###."],
+    M: ["###...###", "####.####", "###.#.###", "###.#.###", ...rep("###...###", 3)],
+    W: [...rep("###...###", 3), "###.#.###", "###.#.###", "####.####", "###...###"],
+  },
+};
+
 const glyphName = (cp: number) => `u${cp.toString(16).toUpperCase().padStart(4, "0")}`;
 const width = (g: Glyph) => g.rows[0]?.length ?? 0;
 
@@ -146,9 +189,10 @@ function proportional(w: Weight): Face {
   const glyphs: FaceGlyph[] = [];
   for (const { cp, glyph } of sorted(FORGERON_PIXEL)) {
     const fine = stretch(glyph.rows, w.scale);
-    const rows = w.shift > 0 ? embolden({ top: 0, rows: fine }, w.shift).rows : fine;
+    const wide = w.scale === 1 ? WIDE_BOLD[w.shift]?.[String.fromCodePoint(cp)] : undefined;
+    const rows = wide ?? (w.shift > 0 ? boldRows(fine, w.shift) : fine);
     const contours = traceOutline(rows, glyph.top, w.scale);
-    const columns = width(glyph) * w.scale + w.shift + w.scale;
+    const columns = (rows[0]?.length ?? 0) + w.scale;
     for (const unicode of codePointsOf(cp))
       glyphs.push({
         name: glyphName(unicode[0] ?? cp),
@@ -185,7 +229,7 @@ function mono(w: Weight): Face {
   const glyphs: FaceGlyph[] = [];
   for (const { cp, glyph: drawn } of sorted(FORGERON_PIXEL)) {
     const g = monoGlyph(String.fromCodePoint(cp), drawn);
-    const bolded = w.shift > 0 ? embolden(g, w.shift) : g;
+    const bolded = w.shift > 0 ? { top: g.top, rows: boldRows(g.rows, w.shift) } : g;
     const left = Math.floor((MONO_COLUMNS - width(bolded)) / 2);
     const contours = traceOutline(bolded.rows, bolded.top, 1, left * PIXEL);
     for (const unicode of codePointsOf(cp))

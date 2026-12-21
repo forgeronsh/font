@@ -86,7 +86,7 @@ describe("parseFont on the shipped files", () => {
       "Forgeron Pixel Mono Regular 400",
       "Forgeron Pixel Mono Bold 700",
     ]);
-    expect(versionNumber(regular.version)).toBe("0.3");
+    expect(versionNumber(regular.version)).toBe("0.4");
   });
 
   it("keeps the metrics of the 5-pixel grid in every file", () => {
@@ -146,19 +146,52 @@ describe("the grid in the files", () => {
     ]);
   });
 
-  it("derives Bold from Regular with a one-pixel embolden, Black with a two-pixel one and Medium with a half-pixel one", () => {
+  it("derives Bold from Regular with a one-pixel embolden, Black with a two-pixel one and Medium with a half-pixel one, without closing a gap", () => {
+    const runs = (row: string) => (row.match(/#+/g) ?? []).length;
+    // m, w, M and W cannot grow in place: they are drawn wider, with their gaps kept.
+    const WIDE = new Set("mwMW");
     for (const cp of regular.cmap.keys()) {
       const ch = String.fromCodePoint(cp);
       const reg = rasterize(glyphOf(regular, ch), 100, 900, -200).map((r) => r.slice(0, -1));
-      const b = rasterize(glyphOf(bold, ch), 100, 900, -200);
-      // The character leads each comparison, so a failure names the glyph.
-      expect([ch, ...b]).toEqual([ch, ...embolden(reg).map((r) => `${r}.`)]);
       const m = rasterize(glyphOf(medium, ch), 50, 900, -200);
       const halves = embolden(stretchColumns(reg, 2)).flatMap((r) => [`${r}..`, `${r}..`]);
       expect([ch, ...m]).toEqual([ch, ...halves]);
-      const k = rasterize(glyphOf(black, ch), 100, 900, -200);
-      expect([ch, ...k]).toEqual([ch, ...embolden(reg, 2).map((r) => `${r}.`)]);
+      for (const [face, shift] of [
+        [bold, 1],
+        [black, 2],
+      ] as const) {
+        const got = rasterize(glyphOf(face, ch), 100, 900, -200);
+        if (WIDE.has(ch)) {
+          // Every stem of the regular letter is still a stem, and each is wider.
+          expect([ch, Math.max(...got.map(runs))]).toEqual([ch, Math.max(...reg.map(runs))]);
+          continue;
+        }
+        const full = embolden(reg, shift).map(
+          (r) => `${r}${".".repeat(got[0]!.length - r.length)}`,
+        );
+        got.forEach((row, i) => {
+          // Never more ink than the plain embolden, never less than the regular drawing, and no
+          // row loses a stem or a counter: the gaps stay open.
+          expect([ch, i, [...row].every((c, x) => c !== "#" || full[i]![x] === "#")]).toEqual([
+            ch,
+            i,
+            true,
+          ]);
+          expect([ch, i, [...reg[i]!].every((c, x) => c !== "#" || row[x] === "#")]).toEqual([
+            ch,
+            i,
+            true,
+          ]);
+          expect([ch, i, runs(row) >= runs(reg[i]!)]).toEqual([ch, i, true]);
+        });
+      }
     }
+  });
+
+  it("keeps the three stems of m open in Bold and Black", () => {
+    const rows = (font: typeof regular) => rasterize(glyphOf(font, "m"), 100, 900, -200);
+    expect(rows(bold).filter((r) => r.includes("##.##.##"))).toHaveLength(4);
+    expect(rows(black).filter((r) => r.includes("###.###.###"))).toHaveLength(4);
   });
 });
 

@@ -51,8 +51,8 @@ describe("loadSpecimen", () => {
     ]);
     expect(specimen.text.files[0]?.href).toBe("/fonts/ForgeronText%5Bwght%5D.ttf");
     expect([specimen.version, specimen.mono.version, specimen.text.version]).toEqual([
-      "0.3",
-      "0.3",
+      "0.4",
+      "0.4",
       "0.1.0",
     ]);
     for (const f of [...specimen.files, ...specimen.mono.files, ...specimen.text.files]) {
@@ -62,7 +62,7 @@ describe("loadSpecimen", () => {
   });
 
   it("builds an archive that holds every file and the licence", () => {
-    expect(specimen.archive.name).toBe("ForgeronFonts-0.3.zip");
+    expect(specimen.archive.name).toBe("ForgeronFonts-0.4.zip");
     expect(specimen.archive.bytes).toBe(archive.length);
     const text = new TextDecoder("latin1").decode(archive);
     for (const name of [
@@ -71,7 +71,7 @@ describe("loadSpecimen", () => {
       "ForgeronText[wght].woff2",
       "OFL.txt",
     ])
-      expect(text).toContain(`ForgeronFonts-0.3/${name}`);
+      expect(text).toContain(`ForgeronFonts-0.4/${name}`);
     expect(text).toContain("SIL OPEN FONT LICENSE Version 1.1");
     expect(text).toContain("Copyright (c) 2026 forgeron.sh");
     expect(text).toContain("Copyright 2024 The Geist Project Authors");

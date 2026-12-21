@@ -16,7 +16,7 @@ from pathlib import Path
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 
-VERSION = "0.3"
+VERSION = "0.4"
 COPYRIGHT = "Copyright 2026 forgeron.sh"
 LICENSE_DESCRIPTION = (
     "This Font Software is licensed under the SIL Open Font License, Version 1.1. "
