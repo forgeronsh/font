@@ -1,19 +1,4 @@
 /* font.forgeron.sh: only our faces, placement only, kit tokens. The header and the foot are the kit's. */
-@import "@forgeron/font/fonts.css";
-
-:root {
-  --font-text: "Forgeron Text", ui-sans-serif, system-ui, sans-serif;
-  --font-pixel: "Forgeron Pixel", "Forgeron Pixel Mono", monospace;
-  --font-code: "Forgeron Pixel Mono", monospace;
-  /* The names the kit's components read. */
-  --ui: var(--font-text);
-  --mono: var(--font-code);
-  --px: var(--font-pixel);
-  --font-sans: var(--font-text);
-  --font-mono: var(--font-code);
-  --font-pixel-face: "Forgeron Pixel";
-  --font-bit: var(--font-pixel);
-}
 * {
   box-sizing: border-box;
 }
