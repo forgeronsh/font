@@ -38,7 +38,7 @@ export const packageFontsDir = () =>
   join(dirname(createRequire(import.meta.url).resolve("@forgeron/font/fonts.css")), "fonts");
 
 /** The URL of a font file on the site, brackets of `[wght]` encoded. */
-const fontHref = (name: string) => `/fonts/${name.replace("[", "%5B").replace("]", "%5D")}`;
+const fontHref = (name: string) => `/fonts/${encodeURIComponent(name)}`;
 
 interface WeightData {
   readonly style: Style;
