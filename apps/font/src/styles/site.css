@@ -1,4 +1,14 @@
 /* font.forgeron.sh: only our faces, placement only, kit tokens. The header and the foot are the kit's. */
+/* One column for the header, the page and the foot. */
+:root {
+  --site-w: 1280px;
+  --site-pad: var(--space-8);
+}
+@media (max-width: 640px) {
+  :root {
+    --site-pad: 20px;
+  }
+}
 * {
   box-sizing: border-box;
 }
@@ -13,9 +23,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 .v2 {
-  max-width: 1280px;
+  max-width: var(--site-w);
   margin: 0 auto;
-  padding: 0 var(--site-pad, var(--space-8));
+  padding: 0 var(--site-pad);
 }
 .v2-edit {
   outline: none;
