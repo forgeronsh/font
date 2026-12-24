@@ -464,3 +464,19 @@ body {
 .fg-site-foot-mono {
   font: 400 13px/20px var(--font-text);
 }
+
+/* The header's key is grey: the coloured button stays rare, one per screen, and it belongs to the
+   page. The kit's SiteHeader has no prop for it yet. */
+.fg-site-head-act > .fg-btn-primary {
+  border-color: var(--rim);
+  background: var(--key-bg);
+  color: var(--ink);
+  box-shadow: var(--elev-key-sm);
+}
+.fg-site-head-act > .fg-btn-primary:hover {
+  background: var(--key-hover);
+}
+.fg-site-head-act > .fg-btn-primary:active {
+  background: var(--fill-2);
+  box-shadow: var(--elev-press);
+}
